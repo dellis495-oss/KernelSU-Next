@@ -184,15 +184,17 @@ endif
 KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
 $(info -- KernelSU-Next new DCACHE flush: $(KSU_NEW_DCACHE_FLUSH))
 
-# FroggerPro: trust the manager signed with our LineageOS releasekey
-# (~/.android-certs/releasekey.x509.pem: DER size 1022 = 0x3fe, SHA-256 below) instead of the
-# official KernelSU-Next key (0x3e6 / 79e59011...). Sign the manager v2-only (no v3 block).
+# FroggerPro: trust only the manager signed with the dedicated KernelSU manager key
+# (vendor/lineage-priv/keys/ksu_manager.x509.pem, EC P-256: DER size 461 = 0x1cd, SHA-256 below),
+# kept separate from the ROM releasekey so one leaked key cannot both sign system apps and grant
+# root. The certificate must stay <= CERT_MAX_LENGTH (1024 bytes, manager/apk_sign.c), so no
+# RSA-4096. Sign the manager v2-only (no v1/v3 blocks).
 ifndef KSU_NEXT_MANAGER_SIZE
-KSU_NEXT_MANAGER_SIZE := 0x3fe
+KSU_NEXT_MANAGER_SIZE := 0x1cd
 endif
 
 ifndef KSU_NEXT_MANAGER_HASH
-KSU_NEXT_MANAGER_HASH := 72e5ea5ba5b2091a0c8cdeb4162cac41ee053aee2445c03475a29679c3458dce
+KSU_NEXT_MANAGER_HASH := 5d5787387e7bf8712e9e49947281ae55358868ea0db6800079e47a6d522170f8
 endif
 
 ifdef KSU_MANAGER_PACKAGE
